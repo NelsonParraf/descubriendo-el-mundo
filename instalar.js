@@ -40,9 +40,16 @@ new MutationObserver(pintar).observe(document.documentElement,{attributes:true,a
 let pedido=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e});
 addEventListener('appinstalled',()=>{b.style.display='none'});
+/* en Android, fuera de Chrome la instalación suele fallar sin avisar (visto en Xiaomi): el botón abre la página en Chrome */
+const android=/Android/.test(navigator.userAgent);
+const otro=android&&(/MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|Firefox|OPR\/|OPT\/|DuckDuckGo|FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(navigator.userAgent)||!!navigator.brave);
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+const ayuda=()=>{d.querySelector('p').textContent=ios?T[lengua()][1]:G[lengua()];if(!d.open)d.showModal()};
 b.onclick=async()=>{
+  if(otro){location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';await esperar(2000);if(!document.hidden)ayuda();return}
+  if(!ios)for(let i=0;i<15&&!pedido;i++)await esperar(200);   // Chrome puede tardar un momento en ofrecer la instalación
   if(pedido){const p=pedido;pedido=null;p.prompt();await p.userChoice;return}
-  d.querySelector('p').textContent=ios?T[lengua()][1]:G[lengua()];d.showModal();
+  ayuda();
 };
 if('serviceWorker' in navigator){
   const antes=!!navigator.serviceWorker.controller;
