@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descubriendo el Mundo</title>
+<meta name="description" content="Globo terráqueo interactivo en 10 idiomas: países, banderas, himnos, recetas, monumentos, museos y personas que hicieron historia.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07101f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Descubriendo el Mundo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono/icono_64.png">
+<link rel="apple-touch-icon" href="icono/icono_cuadrado_180.png">
+<link href="lib/sora.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07101f;--panel:#0e1b33;--line:#22365c;--ink:#eef3ff;--soft:#a9b8d6;--acc:#ffc93c;--sea:#0b3d78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#13284d 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px clamp(16px,3vw,32px);max-width:1400px;margin:auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;flex:1 1 320px}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:4px}
+.herr{display:flex;gap:10px;flex:1 1 300px;max-width:520px;align-items:center}
+.buscar{position:relative;flex:1 1 200px}
+.buscar input,#idioma{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1528;color:var(--ink);min-height:44px}
+#idioma{width:auto;flex:none;padding:8px 10px;cursor:pointer}
+.buscar input:focus,#idioma:focus{outline:2px solid var(--acc);outline-offset:1px}
+#sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:300px;overflow:auto}
+#sug:empty{display:none}
+#sug li{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+#sug li img{width:27px;height:18px;border-radius:2px}
+#sug li[aria-selected=true],#sug li:hover{background:#1b3058}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-width:1400px;margin:auto;padding:0 clamp(16px,3vw,32px) 32px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#escena{position:relative;aspect-ratio:1;max-height:calc(100vh - 170px);width:100%;margin:auto}
+canvas{display:block;margin:auto;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#etiqueta{position:absolute;pointer-events:none;background:#000c;padding:4px 10px;border-radius:8px;font-size:14px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#0e1b33e6;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=false]{opacity:.7}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#carga{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);text-align:center}
+#ficha{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,28px);align-self:start}
+@media(min-width:901px){#ficha{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.volver{margin:0 0 14px;font-size:15px;min-height:40px}
+.cab{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.compara{order:3;margin-inline-start:auto;background:#0a1528;border-radius:14px;padding:6px 8px 4px;flex:0 1 250px}
+.compara svg{width:100%;height:auto;display:block}
+.compara text{fill:#a9b8d6;font:12px Sora,system-ui,sans-serif}
+.compara figcaption{padding:0;font-size:11px;text-align:center}
+.cab img{width:120px;height:80px;border-radius:6px;box-shadow:0 2px 12px #0008;flex:none;background:#fff}
+.cab h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0}
+.cab p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.duo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+@media(max-width:480px){.duo{grid-template-columns:minmax(0,1fr)}}
+.forma{background:#0a1528;border-radius:14px;padding:8px;text-align:center;font-size:13px;color:var(--soft)}
+.forma svg{width:100%;height:auto;display:block}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;font-weight:600}
+dd small{font-weight:400;color:var(--soft)}
+h3{font-size:18px;margin:26px 0 8px;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;padding:0;list-style:none}
+.chips li{background:#16284a;border-radius:999px;padding:4px 12px;font-size:14px}
+.chips button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px}
+.chips .rec{background:#1d3a66;border-color:#3d6db0;min-height:32px;padding:0 12px;font-size:14px}
+.chips .rec::after{content:' ›';opacity:.7}
+figure[data-receta]{cursor:pointer}
+.verrec{margin-top:8px;min-height:36px;font-size:14px;background:#1d3a66;border-color:#3d6db0}
+#receta{max-width:min(640px,94vw);width:100%;max-height:88vh;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#0b1730;color:var(--ink)}
+#receta::backdrop{background:#000a}
+#receta .rc{padding:20px 22px 22px;overflow:auto;max-height:calc(88vh - 2px);box-sizing:border-box}
+#receta h2{margin:0 0 4px;padding-inline-end:60px;font-size:26px;line-height:1.15}
+#receta .meta{color:#9fb3d6;font-size:14px;margin:0 0 14px}
+#receta h3{margin:16px 0 6px}
+#receta ul,#receta ol{margin:0;padding-inline-start:22px}#receta li{margin:4px 0}
+#receta .nota{background:#16284a;border-radius:12px;padding:10px 12px;margin-top:14px;font-size:15px}
+#receta .orient{font-size:13px;color:#9fb3d6;margin-top:14px}
+#receta .x{position:absolute;top:10px;inset-inline-end:28px}
+.sub{font-size:13px;color:var(--soft);margin:10px 0 2px}
+.barra{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.barra span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barra div{height:12px;border-radius:6px;background:#16284a;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.texto p{margin:0 0 10px;font-size:16px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:22px}
+figure{margin:0;background:#0a1528;border-radius:14px;overflow:hidden}
+figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#16284a}
+.sp{width:100%;aspect-ratio:4/3;background-color:#16284a;background-repeat:no-repeat}
+.sp.ret{aspect-ratio:2/3}
+.fotos.gente{grid-template-columns:repeat(auto-fill,minmax(min(100%,122px),1fr))}
+figcaption .anios{display:block;font-size:13px;color:var(--acc);margin-bottom:4px}
+figcaption{padding:10px 12px 12px;font-size:13px;color:var(--soft)}
+figcaption b{display:block;font-size:17px;color:var(--ink);margin:2px 0 4px}
+figcaption .unesco{display:inline-block;font-size:11px;font-weight:600;color:#07101f;background:#7fd1ff;border-radius:999px;padding:1px 8px;margin-bottom:4px}
+figcaption .desc{display:block;font-size:13px;margin-bottom:2px}
+figcaption small{font-size:11px;display:block;margin-top:4px}
+.refsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.refsel select{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:#0a1528;color:var(--ink);max-width:100%}
+.himno{background:#0a1528;border-radius:14px;padding:14px;display:grid;gap:8px}
+.himno b{font-size:17px}.himno audio{width:100%}.himno small{font-size:12px;color:var(--soft)}
+.letra{font-size:15px}
+.letras{display:flex;flex-wrap:wrap;gap:6px}
+.letras span{min-width:40px;height:44px;display:grid;place-items:center;padding:0 6px;background:#16284a;border-radius:8px;font-size:22px;font-family:system-ui,'Noto Sans',sans-serif}
+.pueblos{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:8px}
+.pueblos li{font-size:15px}
+.pueblos b{float:inline-end;font-weight:600;margin-inline-start:8px}
+.pueblos div{height:8px;border-radius:4px;background:#16284a;margin-top:3px;overflow:hidden;clear:both}
+.pueblos i{display:block;height:100%;background:#6cc58f;border-radius:4px}
+.mas{min-height:36px;font-size:14px}
+.fuentes{margin-top:22px;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px}
+a{color:#8fc1ff}
+.vacio h2{font-size:28px;margin:0 0 8px}
+.vacio p{color:var(--soft)}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin-top:14px;padding:0;list-style:none}
+.leyenda li{display:flex;gap:6px;align-items:center}
+.leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-t="titulo">Descubriendo el Mundo</span><small data-t="ayuda"></small></h1>
+  <div class="herr">
+    <div class="buscar">
+      <input id="q" type="search" autocomplete="off" aria-controls="sug">
+      <ul id="sug" role="listbox"></ul>
+    </div>
+    <select id="idioma"></select>
+  </div>
+</header>
+<main>
+  <div>
+  <div id="escena">
+    <canvas id="globo"></canvas>
+    <div id="etiqueta"></div>
+    <div id="carga">…</div>
+  </div>
+    <div class="ctrl">
+      <button id="menos">−</button>
+      <button id="mas">+</button>
+      <button id="nombres" aria-pressed="true" data-t="nombres"></button>
+      <button id="banderas" aria-pressed="true" data-t="banderas"></button>
+      <button id="giro"></button>
+      <button id="musica" aria-pressed="true"></button>
+    </div>
+  </div>
+  <section id="ficha" aria-live="polite"></section>
+</main>
+<script>
+/* Textos de la interfaz del globo en 10 idiomas. Listas en orden fijo:
+   REG: África, América, Asia, Europa, Oceanía, Antártida
+   CONT: América del Norte, América del Sur, Europa, África, Asia, Oceanía, Antártida
+   OCE: Pacífico, Atlántico, Índico, Ártico, Austral
+   SUB: en el orden de SUBK
+   NOM: Chipre del Norte, Somalilandia, Territorios australianos del océano Índico, Glaciar de Siachen */
+window.SUBK=['South America','North America','Central America','Caribbean','Northern Europe','Southern Europe','Western Europe','Eastern Europe','Central Europe','Southeast Europe','Northern Africa','Western Africa','Eastern Africa','Middle Africa','Southern Africa','Western Asia','Central Asia','Southern Asia','Eastern Asia','South-Eastern Asia','Australia and New Zealand','Melanesia','Micronesia','Polynesia'];
+window.IDIOMAS={es:'Español',en:'English',pt:'Português',fr:'Français',de:'Deutsch',it:'Italiano',zh:'中文',ja:'日本語',ar:'العربية',ru:'Русский'};
+window.I18N={
+es:{personas:'Personas que hicieron historia',museos:'Museos más destacados',aC:'{a} a. C.',ca:'c. {a}',musicaQuitar:'♪ Quitar música',musicaPoner:'♪ Poner música',musicaCredito:'Música: Erik Satie, Gymnopédie n.º 1, tocada por Robin Alciatore (Musopen). Dominio público.',tocaReceta:'Toca un plato para ver su receta.',verReceta:'Ver la receta',porciones:'{n} porciones',tiempoRec:'{x}',enEspanol:'en español',ingredientes:'Ingredientes',preparacion:'Preparación',recetaOrient:'Receta orientativa, redactada a partir del artículo de',sinRecetaTxt:'Todavía no hay receta para este plato.',recetas:'las recetas',cargandoRec:'Cargando la receta…',mismaEscala:'Misma escala, para comparar',pobAQ:'Sin habitantes permanentes: solo el personal de las bases científicas, unas 1.100 personas en invierno y 5.000 en verano.',monumentos:'Monumentos históricos',unesco:'Patrimonio de la Humanidad',titulo:'Descubriendo el Mundo',ayuda:'Arrastra para girar la Tierra, acerca con la rueda o con dos dedos, y toca un país, su nombre o su bandera.',buscar:'Buscar un país…',idioma:'Idioma',cargando:'Cargando el mundo…',cargandoX:'Cargando {x}… {n} MB',xMapa:'el mapa',xPaises:'los países',xBanderas:'las banderas',xTextos:'los textos',error:'No se pudo cargar el mapa. Recarga la página.',
+alejar:'Alejar',acercar:'Acercar',nombres:'Nombres',banderas:'Banderas',pausar:'Pausar giro',girar:'Girar',
+elige:'Elige un país',eligeTxt:'Toca cualquier país del globo, o búscalo por su nombre arriba. Aparecerá su bandera, su forma, cuánta gente vive ahí, qué produce, sus pueblos, religiones, comidas y animales típicos, su himno, su escritura y un poco de su historia.',
+volver:'← Volver al globo',volverAria:'Volver al globo',forma:'Su forma',sinFicha:'Territorio de soberanía disputada o sin ficha propia en las fuentes usadas.',
+capital:'Capital',habitantes:'Habitantes',estimado:'(estimado {a})',puesto:'· puesto {i} de {n}',superficie:'Superficie',densidad:'Densidad',porKm:'{n} personas por km²',idiomas:'Idiomas',moneda:'Moneda',
+fComida:'Su comida típica',fFestival:'Un festival típico',foto:'Foto: {a}',autorSin:'autor sin indicar',
+escritura:'Su escritura',muestra:'solo una muestra: usa miles de caracteres',himno:'Su himno nacional',himnoDef:'Himno nacional',audio:'Audio:',sinGrab:'No hay grabación libre de este himno en Wikimedia Commons.',letra:'Ver la letra y su historia en Wikipedia',enIdioma:'(en {x})',
+comparado:'Comparado con {x}',compararCon:'Comparar con',mismo:'Es el mismo país con el que se compara. Elige otro arriba.',cHab:'Habitantes',cSup:'Superficie en km²',
+produce:'Lo que produce',vende:'Lo que más vende al mundo',cosecha:'Lo que más cosecha y cría',industrias:'Sus industrias',
+pueblos:'Sus pueblos',pueblosSub:'Pueblos y grupos étnicos que forman su población',religiones:'Sus religiones',religionesSub:'Cómo se reparte la población según su religión',
+comidas:'Comidas típicas',animales:'Animales emblemáticos',historia:'Un poco de historia',hoy:'El país hoy',sobre:'Sobre el país',vecinos:'Sus vecinos',seguir:'Seguir leyendo',hl:'historia',pl:'país',
+fuentes:'Fuentes: habitantes, superficie, productos, pueblos y religiones del {cia} (traducidos); textos de {wiki}; monumentos de Wikidata; comidas y animales de los anexos de Wikipedia {anexos}; himnos y fotos de Wikimedia Commons (autor y licencia bajo cada una); capitales de Wikidata; idiomas y monedas del paquete world-countries; alfabetos de Unicode CLDR; fronteras de Natural Earth.',
+REG:['África','América','Asia','Europa','Oceanía','Antártida'],CONT:['América del Norte','América del Sur','Europa','África','Asia','Oceanía','Antártida'],OCE:['Océano Pacífico','Océano Atlántico','Océano Índico','Océano Ártico','Océano Austral'],
+SUB:['Sudamérica','Norteamérica','Centroamérica','el Caribe','Europa del Norte','Europa del Sur','Europa Occidental','Europa Oriental','Europa Central','Europa del Sureste','África del Norte','África Occidental','África Oriental','África Central','África Austral','Asia Occidental','Asia Central','Asia del Sur','Asia Oriental','Sudeste Asiático','Australia y Nueva Zelanda','Melanesia','Micronesia','Polinesia'],
+NOM:['Chipre del Norte','Somalilandia','Territorios australianos del océano Índico','Glaciar de Siachen']},
+
+en:{personas:'People who made history',museos:'Top museums',aC:'{a} BC',ca:'c. {a}',musicaQuitar:'♪ Music off',musicaPoner:'♪ Music on',musicaCredito:'Music: Erik Satie, Gymnopédie No. 1, played by Robin Alciatore (Musopen). Public domain.',tocaReceta:'Tap a dish to see its recipe.',verReceta:'See the recipe',porciones:'Serves {n}',tiempoRec:'{x}',enEspanol:'in Spanish',ingredientes:'Ingredients',preparacion:'Method',recetaOrient:'A guide recipe, written from the article on',sinRecetaTxt:'There is no recipe for this dish yet.',recetas:'the recipes',cargandoRec:'Loading the recipe…',mismaEscala:'Same scale, to compare',pobAQ:'No permanent inhabitants: only staff at research stations, about 1,100 people in winter and 5,000 in summer.',monumentos:'Historic monuments',unesco:'World Heritage Site',titulo:'Discovering the World',ayuda:'Drag to spin the Earth, zoom with the wheel or two fingers, and tap a country, its name or its flag.',buscar:'Search for a country…',idioma:'Language',cargando:'Loading the world…',cargandoX:'Loading {x}… {n} MB',xMapa:'the map',xPaises:'the countries',xBanderas:'the flags',xTextos:'the texts',error:'The map could not be loaded. Please reload the page.',
+alejar:'Zoom out',acercar:'Zoom in',nombres:'Names',banderas:'Flags',pausar:'Stop spinning',girar:'Spin',
+elige:'Choose a country',eligeTxt:'Tap any country on the globe, or search for it by name above. You will see its flag, its shape, how many people live there, what it produces, its peoples, religions, typical foods and animals, its anthem, its writing and a little of its history.',
+volver:'← Back to the globe',volverAria:'Back to the globe',forma:'Its shape',sinFicha:'Territory with disputed sovereignty, or without its own entry in the sources used.',
+capital:'Capital',habitantes:'Population',estimado:'({a} estimate)',puesto:'· ranked {i} of {n}',superficie:'Area',densidad:'Density',porKm:'{n} people per km²',idiomas:'Languages',moneda:'Currency',
+fComida:'Its typical food',fFestival:'A typical festival',foto:'Photo: {a}',autorSin:'author not given',
+escritura:'Its writing',muestra:'just a sample: it uses thousands of characters',himno:'Its national anthem',himnoDef:'National anthem',audio:'Audio:',sinGrab:'There is no free recording of this anthem on Wikimedia Commons.',letra:'See the lyrics and history on Wikipedia',enIdioma:'(in {x})',
+comparado:'Compared with {x}',compararCon:'Compare with',mismo:'This is the same country it is being compared with. Choose another one above.',cHab:'Population',cSup:'Area in km²',
+produce:'What it produces',vende:'What it sells most to the world',cosecha:'What it grows and raises most',industrias:'Its industries',
+pueblos:'Its peoples',pueblosSub:'Peoples and ethnic groups that make up its population',religiones:'Its religions',religionesSub:'How the population is divided by religion',
+comidas:'Typical foods',animales:'National animals',historia:'A little history',hoy:'The country today',sobre:'About the country',vecinos:'Its neighbours',seguir:'Read more',hl:'history',pl:'country',
+fuentes:'Sources: population, area, products, peoples and religions from the {cia} (translated); texts from {wiki}; foods and animals from the Spanish Wikipedia lists {anexos}; anthems and photos from Wikimedia Commons (author and licence under each one); capitals and monuments from Wikidata; languages and currencies from the world-countries package; alphabets from Unicode CLDR; borders from Natural Earth.',
+REG:['Africa','Americas','Asia','Europe','Oceania','Antarctica'],CONT:['North America','South America','Europe','Africa','Asia','Oceania','Antarctica'],OCE:['Pacific Ocean','Atlantic Ocean','Indian Ocean','Arctic Ocean','Southern Ocean'],
+SUB:['South America','North America','Central America','the Caribbean','Northern Europe','Southern Europe','Western Europe','Eastern Europe','Central Europe','Southeast Europe','North Africa','West Africa','East Africa','Central Africa','Southern Africa','Western Asia','Central Asia','South Asia','East Asia','Southeast Asia','Australia and New Zealand','Melanesia','Micronesia','Polynesia'],
+NOM:['Northern Cyprus','Somaliland','Australian Indian Ocean Territories','Siachen Glacier']},
+
+pt:{personas:'Pessoas que fizeram história',museos:'Museus de destaque',aC:'{a} a.C.',ca:'c. {a}',musicaQuitar:'♪ Tirar música',musicaPoner:'♪ Pôr música',musicaCredito:'Música: Erik Satie, Gymnopédie n.º 1, tocada por Robin Alciatore (Musopen). Domínio público.',tocaReceta:'Toque num prato para ver a receita.',verReceta:'Ver a receita',porciones:'{n} porções',tiempoRec:'{x}',enEspanol:'em espanhol',ingredientes:'Ingredientes',preparacion:'Modo de preparo',recetaOrient:'Receita orientativa, escrita a partir do artigo da',sinRecetaTxt:'Ainda não há receita para este prato.',recetas:'as receitas',cargandoRec:'Carregando a receita…',mismaEscala:'Mesma escala, para comparar',pobAQ:'Sem habitantes permanentes: só o pessoal das bases científicas, cerca de 1.100 pessoas no inverno e 5.000 no verão.',monumentos:'Monumentos históricos',unesco:'Patrimônio Mundial',titulo:'Descobrindo o Mundo',ayuda:'Arraste para girar a Terra, aproxime com a roda ou com dois dedos e toque num país, no nome ou na bandeira.',buscar:'Procurar um país…',idioma:'Idioma',cargando:'Carregando o mundo…',cargandoX:'Carregando {x}… {n} MB',xMapa:'o mapa',xPaises:'os países',xBanderas:'as bandeiras',xTextos:'os textos',error:'Não foi possível carregar o mapa. Recarregue a página.',
+alejar:'Afastar',acercar:'Aproximar',nombres:'Nomes',banderas:'Bandeiras',pausar:'Parar de girar',girar:'Girar',
+elige:'Escolha um país',eligeTxt:'Toque em qualquer país do globo ou procure-o pelo nome acima. Aparecerão a bandeira, a forma, quantas pessoas vivem lá, o que produz, seus povos, religiões, comidas e animais típicos, o hino, a escrita e um pouco da história.',
+volver:'← Voltar ao globo',volverAria:'Voltar ao globo',forma:'Sua forma',sinFicha:'Território de soberania disputada ou sem ficha própria nas fontes usadas.',
+capital:'Capital',habitantes:'Habitantes',estimado:'(estimativa {a})',puesto:'· {i}º de {n}',superficie:'Área',densidad:'Densidade',porKm:'{n} pessoas por km²',idiomas:'Idiomas',moneda:'Moeda',
+fComida:'Sua comida típica',fFestival:'Um festival típico',foto:'Foto: {a}',autorSin:'autor não indicado',
+escritura:'Sua escrita',muestra:'só uma amostra: usa milhares de caracteres',himno:'Seu hino nacional',himnoDef:'Hino nacional',audio:'Áudio:',sinGrab:'Não há gravação livre deste hino no Wikimedia Commons.',letra:'Ver a letra e a história na Wikipédia',enIdioma:'(em {x})',
+comparado:'Comparado com {x}',compararCon:'Comparar com',mismo:'É o mesmo país com que se compara. Escolha outro acima.',cHab:'Habitantes',cSup:'Área em km²',
+produce:'O que produz',vende:'O que mais vende ao mundo',cosecha:'O que mais cultiva e cria',industrias:'Suas indústrias',
+pueblos:'Seus povos',pueblosSub:'Povos e grupos étnicos que formam a população',religiones:'Suas religiões',religionesSub:'Como a população se divide por religião',
+comidas:'Comidas típicas',animales:'Animais emblemáticos',historia:'Um pouco de história',hoy:'O país hoje',sobre:'Sobre o país',vecinos:'Seus vizinhos',seguir:'Continuar lendo',hl:'história',pl:'país',
+fuentes:'Fontes: habitantes, área, produtos, povos e religiões do {cia} (traduzidos); textos da {wiki}; comidas e animais dos anexos da Wikipédia em espanhol {anexos}; hinos e fotos do Wikimedia Commons (autor e licença sob cada um); capitais e monumentos do Wikidata; idiomas e moedas do pacote world-countries; alfabetos do Unicode CLDR; fronteiras do Natural Earth.',
+REG:['África','Américas','Ásia','Europa','Oceania','Antártida'],CONT:['América do Norte','América do Sul','Europa','África','Ásia','Oceania','Antártida'],OCE:['Oceano Pacífico','Oceano Atlântico','Oceano Índico','Oceano Ártico','Oceano Antártico'],
+SUB:['América do Sul','América do Norte','América Central','Caribe','Norte da Europa','Sul da Europa','Europa Ocidental','Europa Oriental','Europa Central','Sudeste da Europa','Norte da África','África Ocidental','África Oriental','África Central','África Austral','Ásia Ocidental','Ásia Central','Sul da Ásia','Ásia Oriental','Sudeste Asiático','Austrália e Nova Zelândia','Melanésia','Micronésia','Polinésia'],
+NOM:['Chipre do Norte','Somalilândia','Territórios australianos do Oceano Índico','Glaciar de Siachen']},
+
+fr:{personas:'Personnages qui ont marqué l’histoire',museos:'Musées incontournables',aC:'{a} av. J.-C.',ca:'v. {a}',musicaQuitar:'♪ Couper la musique',musicaPoner:'♪ Mettre la musique',musicaCredito:'Musique : Erik Satie, Gymnopédie n° 1, jouée par Robin Alciatore (Musopen). Domaine public.',tocaReceta:'Touche un plat pour voir sa recette.',verReceta:'Voir la recette',porciones:'{n} portions',tiempoRec:'{x}',enEspanol:'en espagnol',ingredientes:'Ingrédients',preparacion:'Préparation',recetaOrient:'Recette indicative, rédigée à partir de l’article de',sinRecetaTxt:'Il n’y a pas encore de recette pour ce plat.',recetas:'les recettes',cargandoRec:'Chargement de la recette…',mismaEscala:'Même échelle, pour comparer',pobAQ:'Aucun habitant permanent : seulement le personnel des bases scientifiques, environ 1 100 personnes en hiver et 5 000 en été.',monumentos:'Monuments historiques',unesco:'Patrimoine mondial',titulo:'À la découverte du monde',ayuda:'Fais glisser pour tourner la Terre, zoome avec la molette ou deux doigts, et touche un pays, son nom ou son drapeau.',buscar:'Chercher un pays…',idioma:'Langue',cargando:'Chargement du monde…',cargandoX:'Chargement de {x}… {n} Mo',xMapa:'la carte',xPaises:'les pays',xBanderas:'les drapeaux',xTextos:'les textes',error:'Impossible de charger la carte. Recharge la page.',
+alejar:'Dézoomer',acercar:'Zoomer',nombres:'Noms',banderas:'Drapeaux',pausar:'Arrêter la rotation',girar:'Tourner',
+elige:'Choisis un pays',eligeTxt:'Touche n’importe quel pays du globe, ou cherche-le par son nom en haut. Tu verras son drapeau, sa forme, combien de personnes y vivent, ce qu’il produit, ses peuples, ses religions, ses plats et animaux typiques, son hymne, son écriture et un peu de son histoire.',
+volver:'← Retour au globe',volverAria:'Retour au globe',forma:'Sa forme',sinFicha:'Territoire à la souveraineté contestée ou sans fiche propre dans les sources utilisées.',
+capital:'Capitale',habitantes:'Habitants',estimado:'(estimation {a})',puesto:'· {i}e sur {n}',superficie:'Superficie',densidad:'Densité',porKm:'{n} habitants par km²',idiomas:'Langues',moneda:'Monnaie',
+fComida:'Son plat typique',fFestival:'Une fête typique',foto:'Photo : {a}',autorSin:'auteur non indiqué',
+escritura:'Son écriture',muestra:'seulement un échantillon : elle utilise des milliers de caractères',himno:'Son hymne national',himnoDef:'Hymne national',audio:'Audio :',sinGrab:'Il n’y a pas d’enregistrement libre de cet hymne sur Wikimedia Commons.',letra:'Voir les paroles et l’histoire sur Wikipédia',enIdioma:'(en {x})',
+comparado:'Comparé avec {x}',compararCon:'Comparer avec',mismo:'C’est le même pays que celui de comparaison. Choisis-en un autre en haut.',cHab:'Habitants',cSup:'Superficie en km²',
+produce:'Ce qu’il produit',vende:'Ce qu’il vend le plus au monde',cosecha:'Ce qu’il cultive et élève le plus',industrias:'Ses industries',
+pueblos:'Ses peuples',pueblosSub:'Peuples et groupes ethniques qui forment sa population',religiones:'Ses religions',religionesSub:'Répartition de la population selon la religion',
+comidas:'Plats typiques',animales:'Animaux emblématiques',historia:'Un peu d’histoire',hoy:'Le pays aujourd’hui',sobre:'À propos du pays',vecinos:'Ses voisins',seguir:'Lire la suite',hl:'histoire',pl:'pays',
+fuentes:'Sources : habitants, superficie, produits, peuples et religions du {cia} (traduits) ; textes de {wiki} ; plats et animaux des annexes de Wikipédia en espagnol {anexos} ; hymnes et photos de Wikimedia Commons (auteur et licence sous chacun) ; capitales et monuments de Wikidata ; langues et monnaies du paquet world-countries ; alphabets d’Unicode CLDR ; frontières de Natural Earth.',
+REG:['Afrique','Amériques','Asie','Europe','Océanie','Antarctique'],CONT:['Amérique du Nord','Amérique du Sud','Europe','Afrique','Asie','Océanie','Antarctique'],OCE:['Océan Pacifique','Océan Atlantique','Océan Indien','Océan Arctique','Océan Austral'],
+SUB:['Amérique du Sud','Amérique du Nord','Amérique centrale','Caraïbes','Europe du Nord','Europe du Sud','Europe de l’Ouest','Europe de l’Est','Europe centrale','Europe du Sud-Est','Afrique du Nord','Afrique de l’Ouest','Afrique de l’Est','Afrique centrale','Afrique australe','Asie de l’Ouest','Asie centrale','Asie du Sud','Asie de l’Est','Asie du Sud-Est','Australie et Nouvelle-Zélande','Mélanésie','Micronésie','Polynésie'],
+NOM:['Chypre du Nord','Somaliland','Territoires australiens de l’océan Indien','Glacier de Siachen']},
+
+de:{personas:'Menschen, die Geschichte schrieben',museos:'Bedeutende Museen',aC:'{a} v. Chr.',ca:'um {a}',musicaQuitar:'♪ Musik aus',musicaPoner:'♪ Musik an',musicaCredito:'Musik: Erik Satie, Gymnopédie Nr. 1, gespielt von Robin Alciatore (Musopen). Gemeinfrei.',tocaReceta:'Tippe auf ein Gericht, um das Rezept zu sehen.',verReceta:'Rezept ansehen',porciones:'{n} Portionen',tiempoRec:'{x}',enEspanol:'auf Spanisch',ingredientes:'Zutaten',preparacion:'Zubereitung',recetaOrient:'Rezept zur Orientierung, verfasst nach dem Artikel in der',sinRecetaTxt:'Für dieses Gericht gibt es noch kein Rezept.',recetas:'die Rezepte',cargandoRec:'Rezept wird geladen…',mismaEscala:'Gleicher Maßstab zum Vergleich',pobAQ:'Keine ständigen Einwohner: nur das Personal der Forschungsstationen, etwa 1.100 Menschen im Winter und 5.000 im Sommer.',monumentos:'Historische Denkmäler',unesco:'Welterbe',titulo:'Die Welt entdecken',ayuda:'Ziehe, um die Erde zu drehen, zoome mit dem Mausrad oder zwei Fingern und tippe auf ein Land, seinen Namen oder seine Flagge.',buscar:'Land suchen…',idioma:'Sprache',cargando:'Die Welt wird geladen…',cargandoX:'Lade {x}… {n} MB',xMapa:'die Karte',xPaises:'die Länder',xBanderas:'die Flaggen',xTextos:'die Texte',error:'Die Karte konnte nicht geladen werden. Bitte lade die Seite neu.',
+alejar:'Verkleinern',acercar:'Vergrößern',nombres:'Namen',banderas:'Flaggen',pausar:'Drehung stoppen',girar:'Drehen',
+elige:'Wähle ein Land',eligeTxt:'Tippe auf ein beliebiges Land auf dem Globus oder suche es oben nach Namen. Du siehst seine Flagge, seine Form, wie viele Menschen dort leben, was es produziert, seine Völker, Religionen, typischen Speisen und Tiere, seine Hymne, seine Schrift und ein wenig seiner Geschichte.',
+volver:'← Zurück zum Globus',volverAria:'Zurück zum Globus',forma:'Seine Form',sinFicha:'Gebiet mit umstrittener Souveränität oder ohne eigenen Eintrag in den verwendeten Quellen.',
+capital:'Hauptstadt',habitantes:'Einwohner',estimado:'(Schätzung {a})',puesto:'· Platz {i} von {n}',superficie:'Fläche',densidad:'Dichte',porKm:'{n} Menschen pro km²',idiomas:'Sprachen',moneda:'Währung',
+fComida:'Sein typisches Essen',fFestival:'Ein typisches Fest',foto:'Foto: {a}',autorSin:'Autor nicht angegeben',
+escritura:'Seine Schrift',muestra:'nur eine Auswahl: sie hat Tausende von Zeichen',himno:'Seine Nationalhymne',himnoDef:'Nationalhymne',audio:'Audio:',sinGrab:'Auf Wikimedia Commons gibt es keine freie Aufnahme dieser Hymne.',letra:'Text und Geschichte auf Wikipedia ansehen',enIdioma:'(auf {x})',
+comparado:'Im Vergleich mit {x}',compararCon:'Vergleichen mit',mismo:'Das ist dasselbe Land, mit dem verglichen wird. Wähle oben ein anderes.',cHab:'Einwohner',cSup:'Fläche in km²',
+produce:'Was es produziert',vende:'Was es am meisten in die Welt verkauft',cosecha:'Was es am meisten anbaut und züchtet',industrias:'Seine Industrien',
+pueblos:'Seine Völker',pueblosSub:'Völker und ethnische Gruppen seiner Bevölkerung',religiones:'Seine Religionen',religionesSub:'Wie sich die Bevölkerung auf die Religionen verteilt',
+comidas:'Typische Speisen',animales:'Wappentiere',historia:'Ein wenig Geschichte',hoy:'Das Land heute',sobre:'Über das Land',vecinos:'Seine Nachbarn',seguir:'Weiterlesen',hl:'Geschichte',pl:'Land',
+fuentes:'Quellen: Einwohner, Fläche, Produkte, Völker und Religionen aus dem {cia} (übersetzt); Texte aus {wiki}; Speisen und Tiere aus den Listen der spanischen Wikipedia {anexos}; Hymnen und Fotos von Wikimedia Commons (Autor und Lizenz jeweils darunter); Hauptstädte und Denkmäler aus Wikidata; Sprachen und Währungen aus dem Paket world-countries; Alphabete aus Unicode CLDR; Grenzen von Natural Earth.',
+REG:['Afrika','Amerika','Asien','Europa','Ozeanien','Antarktis'],CONT:['Nordamerika','Südamerika','Europa','Afrika','Asien','Ozeanien','Antarktika'],OCE:['Pazifischer Ozean','Atlantischer Ozean','Indischer Ozean','Arktischer Ozean','Südlicher Ozean'],
+SUB:['Südamerika','Nordamerika','Mittelamerika','Karibik','Nordeuropa','Südeuropa','Westeuropa','Osteuropa','Mitteleuropa','Südosteuropa','Nordafrika','Westafrika','Ostafrika','Zentralafrika','Südliches Afrika','Westasien','Zentralasien','Südasien','Ostasien','Südostasien','Australien und Neuseeland','Melanesien','Mikronesien','Polynesien'],
+NOM:['Nordzypern','Somaliland','Australische Territorien im Indischen Ozean','Siachen-Gletscher']},
+
+it:{personas:'Persone che hanno fatto la storia',museos:'Musei più importanti',aC:'{a} a.C.',ca:'c. {a}',musicaQuitar:'♪ Togli la musica',musicaPoner:'♪ Metti la musica',musicaCredito:'Musica: Erik Satie, Gymnopédie n. 1, suonata da Robin Alciatore (Musopen). Pubblico dominio.',tocaReceta:'Tocca un piatto per vedere la ricetta.',verReceta:'Vedi la ricetta',porciones:'{n} porzioni',tiempoRec:'{x}',enEspanol:'in spagnolo',ingredientes:'Ingredienti',preparacion:'Preparazione',recetaOrient:'Ricetta indicativa, scritta a partire dalla voce di',sinRecetaTxt:'Non c’è ancora una ricetta per questo piatto.',recetas:'le ricette',cargandoRec:'Caricamento della ricetta…',mismaEscala:'Stessa scala, per confrontare',pobAQ:'Nessun abitante permanente: solo il personale delle basi scientifiche, circa 1.100 persone in inverno e 5.000 in estate.',monumentos:'Monumenti storici',unesco:'Patrimonio dell’umanità',titulo:'Alla scoperta del mondo',ayuda:'Trascina per far girare la Terra, ingrandisci con la rotellina o con due dita e tocca un paese, il suo nome o la sua bandiera.',buscar:'Cerca un paese…',idioma:'Lingua',cargando:'Caricamento del mondo…',cargandoX:'Caricamento di {x}… {n} MB',xMapa:'la mappa',xPaises:'i paesi',xBanderas:'le bandiere',xTextos:'i testi',error:'Impossibile caricare la mappa. Ricarica la pagina.',
+alejar:'Riduci',acercar:'Ingrandisci',nombres:'Nomi',banderas:'Bandiere',pausar:'Ferma la rotazione',girar:'Gira',
+elige:'Scegli un paese',eligeTxt:'Tocca un paese qualsiasi sul mappamondo, oppure cercalo per nome qui sopra. Vedrai la sua bandiera, la sua forma, quante persone ci vivono, cosa produce, i suoi popoli, le religioni, i cibi e gli animali tipici, l’inno, la scrittura e un po’ della sua storia.',
+volver:'← Torna al mappamondo',volverAria:'Torna al mappamondo',forma:'La sua forma',sinFicha:'Territorio dalla sovranità contesa o senza scheda propria nelle fonti usate.',
+capital:'Capitale',habitantes:'Abitanti',estimado:'(stima {a})',puesto:'· {i}° su {n}',superficie:'Superficie',densidad:'Densità',porKm:'{n} persone per km²',idiomas:'Lingue',moneda:'Moneta',
+fComida:'Il suo cibo tipico',fFestival:'Una festa tipica',foto:'Foto: {a}',autorSin:'autore non indicato',
+escritura:'La sua scrittura',muestra:'solo un esempio: usa migliaia di caratteri',himno:'Il suo inno nazionale',himnoDef:'Inno nazionale',audio:'Audio:',sinGrab:'Non c’è una registrazione libera di questo inno su Wikimedia Commons.',letra:'Vedi il testo e la storia su Wikipedia',enIdioma:'(in {x})',
+comparado:'Confrontato con {x}',compararCon:'Confronta con',mismo:'È lo stesso paese con cui si confronta. Scegline un altro qui sopra.',cHab:'Abitanti',cSup:'Superficie in km²',
+produce:'Cosa produce',vende:'Cosa vende di più al mondo',cosecha:'Cosa coltiva e alleva di più',industrias:'Le sue industrie',
+pueblos:'I suoi popoli',pueblosSub:'Popoli e gruppi etnici che formano la popolazione',religiones:'Le sue religioni',religionesSub:'Come si divide la popolazione per religione',
+comidas:'Cibi tipici',animales:'Animali simbolo',historia:'Un po’ di storia',hoy:'Il paese oggi',sobre:'Sul paese',vecinos:'I suoi vicini',seguir:'Continua a leggere',hl:'storia',pl:'paese',
+fuentes:'Fonti: abitanti, superficie, prodotti, popoli e religioni dal {cia} (tradotti); testi da {wiki}; cibi e animali dagli elenchi di Wikipedia in spagnolo {anexos}; inni e foto da Wikimedia Commons (autore e licenza sotto ciascuno); capitali e monumenti da Wikidata; lingue e monete dal pacchetto world-countries; alfabeti da Unicode CLDR; confini da Natural Earth.',
+REG:['Africa','Americhe','Asia','Europa','Oceania','Antartide'],CONT:['America del Nord','America del Sud','Europa','Africa','Asia','Oceania','Antartide'],OCE:['Oceano Pacifico','Oceano Atlantico','Oceano Indiano','Oceano Artico','Oceano Antartico'],
+SUB:['America meridionale','America settentrionale','America centrale','Caraibi','Europa settentrionale','Europa meridionale','Europa occidentale','Europa orientale','Europa centrale','Europa sud-orientale','Africa settentrionale','Africa occidentale','Africa orientale','Africa centrale','Africa meridionale','Asia occidentale','Asia centrale','Asia meridionale','Asia orientale','Sud-est asiatico','Australia e Nuova Zelanda','Melanesia','Micronesia','Polinesia'],
+NOM:['Cipro del Nord','Somaliland','Territori australiani dell’Oceano Indiano','Ghiacciaio del Siachen']},
+
+zh:{personas:'创造历史的人物',museos:'著名博物馆',aC:'公元前{a}年',ca:'约{a}',musicaQuitar:'♪ 关闭音乐',musicaPoner:'♪ 打开音乐',musicaCredito:'音乐：埃里克·萨蒂《裸体歌舞第一号》，罗宾·阿尔恰托雷演奏（Musopen），公有领域。',tocaReceta:'点一道菜，看看它的做法。',verReceta:'查看食谱',porciones:'{n}人份',tiempoRec:'{x}',enEspanol:'西班牙语',ingredientes:'材料',preparacion:'做法',recetaOrient:'参考食谱，根据以下条目编写：',sinRecetaTxt:'这道菜还没有食谱。',recetas:'食谱',cargandoRec:'正在加载食谱…',mismaEscala:'同一比例，便于比较',pobAQ:'没有常住居民：只有科考站的工作人员，冬季约1100人，夏季约5000人。',monumentos:'历史古迹',unesco:'世界遗产',titulo:'探索世界',ayuda:'拖动来转动地球，用滚轮或两根手指缩放，点一下国家、国名或国旗。',buscar:'搜索国家…',idioma:'语言',cargando:'正在加载世界…',cargandoX:'正在加载{x}… {n} MB',xMapa:'地图',xPaises:'国家',xBanderas:'国旗',xTextos:'文字',error:'地图无法加载，请刷新页面。',
+alejar:'缩小',acercar:'放大',nombres:'名称',banderas:'国旗',pausar:'停止转动',girar:'转动',
+elige:'选一个国家',eligeTxt:'点地球上的任何一个国家，或在上方按名字搜索。你会看到它的国旗、形状、人口、出产、民族、宗教、特色食物和动物、国歌、文字，还有一点历史。',
+volver:'← 回到地球仪',volverAria:'回到地球仪',forma:'它的形状',sinFicha:'主权有争议的领土，或在所用资料中没有单独条目。',
+capital:'首都',habitantes:'人口',estimado:'（{a}年估计）',puesto:'· 第{i}名（共{n}个）',superficie:'面积',densidad:'人口密度',porKm:'每平方公里{n}人',idiomas:'语言',moneda:'货币',
+fComida:'它的特色食物',fFestival:'一个传统节日',foto:'照片：{a}',autorSin:'作者未注明',
+escritura:'它的文字',muestra:'仅为示例：共有数千个字',himno:'它的国歌',himnoDef:'国歌',audio:'音频：',sinGrab:'维基共享资源上没有这首国歌的自由录音。',letra:'在维基百科查看歌词和历史',enIdioma:'（{x}）',
+comparado:'与{x}比较',compararCon:'比较对象',mismo:'这就是用来比较的国家。请在上方选另一个。',cHab:'人口',cSup:'面积（平方公里）',
+produce:'出产什么',vende:'出口最多的商品',cosecha:'种植和养殖最多的',industrias:'主要工业',
+pueblos:'民族',pueblosSub:'组成其人口的民族和族群',religiones:'宗教',religionesSub:'人口按宗教的分布',
+comidas:'特色食物',animales:'象征动物',historia:'一点历史',hoy:'今天的国家',sobre:'关于这个国家',vecinos:'邻国',seguir:'继续阅读',hl:'历史',pl:'国家',
+fuentes:'资料来源：人口、面积、出产、民族和宗教来自{cia}（已翻译）；文字来自{wiki}；食物和动物来自西班牙语维基百科列表{anexos}；国歌和照片来自维基共享资源（作者和许可证见各项下方）；首都和古迹来自维基数据；语言和货币来自 world-countries 数据包；字母来自 Unicode CLDR；边界来自 Natural Earth。',
+REG:['非洲','美洲','亚洲','欧洲','大洋洲','南极洲'],CONT:['北美洲','南美洲','欧洲','非洲','亚洲','大洋洲','南极洲'],OCE:['太平洋','大西洋','印度洋','北冰洋','南大洋'],
+SUB:['南美洲','北美洲','中美洲','加勒比地区','北欧','南欧','西欧','东欧','中欧','东南欧','北非','西非','东非','中非','南部非洲','西亚','中亚','南亚','东亚','东南亚','澳大利亚和新西兰','美拉尼西亚','密克罗尼西亚','波利尼西亚'],
+NOM:['北塞浦路斯','索马里兰','澳大利亚印度洋领地','锡亚琴冰川']},
+
+ja:{personas:'歴史をつくった人々',museos:'有名な博物館・美術館',aC:'紀元前{a}年',ca:'{a}ごろ',musicaQuitar:'♪ 音楽を消す',musicaPoner:'♪ 音楽をかける',musicaCredito:'音楽：エリック・サティ「ジムノペディ第1番」、演奏ロビン・アルシアトーレ（Musopen）。パブリックドメイン。',tocaReceta:'料理をタップするとレシピが見られます。',verReceta:'レシピを見る',porciones:'{n}人分',tiempoRec:'{x}',enEspanol:'スペイン語',ingredientes:'材料',preparacion:'作り方',recetaOrient:'参考レシピ。次の記事をもとに作成：',sinRecetaTxt:'この料理のレシピはまだありません。',recetas:'レシピ',cargandoRec:'レシピを読み込み中…',mismaEscala:'同じ縮尺でくらべる',pobAQ:'定住している人はいません。観測基地の職員だけで、冬は約1,100人、夏は約5,000人です。',monumentos:'歴史的建造物',unesco:'世界遺産',titulo:'世界をたんけん',ayuda:'ドラッグして地球を回し、ホイールや2本の指で拡大して、国や国名、国旗をタップしよう。',buscar:'国を検索…',idioma:'言語',cargando:'世界を読み込み中…',cargandoX:'{x}を読み込み中… {n} MB',xMapa:'地図',xPaises:'国',xBanderas:'国旗',xTextos:'テキスト',error:'地図を読み込めませんでした。ページを再読み込みしてください。',
+alejar:'縮小',acercar:'拡大',nombres:'国名',banderas:'国旗',pausar:'回転を止める',girar:'回す',
+elige:'国を選ぼう',eligeTxt:'地球儀の国をタップするか、上で名前を検索しよう。国旗、形、人口、生産物、民族、宗教、代表的な料理と動物、国歌、文字、そして少しの歴史が表示されます。',
+volver:'← 地球儀にもどる',volverAria:'地球儀にもどる',forma:'国の形',sinFicha:'主権が争われている地域、または使用した資料に独自の項目がない地域です。',
+capital:'首都',habitantes:'人口',estimado:'（{a}年推計）',puesto:'· {n}か国中{i}位',superficie:'面積',densidad:'人口密度',porKm:'1 km²あたり{n}人',idiomas:'言語',moneda:'通貨',
+fComida:'代表的な料理',fFestival:'代表的なお祭り',foto:'写真：{a}',autorSin:'作者不明',
+escritura:'文字',muestra:'一部だけ：何千もの文字があります',himno:'国歌',himnoDef:'国歌',audio:'音声：',sinGrab:'ウィキメディア・コモンズにはこの国歌の自由な録音がありません。',letra:'ウィキペディアで歌詞と歴史を見る',enIdioma:'（{x}）',
+comparado:'{x}とくらべると',compararCon:'くらべる国',mismo:'くらべている国と同じです。上で別の国を選んでください。',cHab:'人口',cSup:'面積（km²）',
+produce:'生産しているもの',vende:'世界にいちばん売っているもの',cosecha:'いちばん育てているもの',industrias:'おもな産業',
+pueblos:'民族',pueblosSub:'人口を構成する民族',religiones:'宗教',religionesSub:'宗教ごとの人口の割合',
+comidas:'代表的な料理',animales:'国のシンボルの動物',historia:'少しの歴史',hoy:'今の国',sobre:'この国について',vecinos:'となりの国',seguir:'続きを読む',hl:'歴史',pl:'国',
+fuentes:'出典：人口・面積・生産物・民族・宗教は{cia}（翻訳）；文章は{wiki}；料理と動物はスペイン語版ウィキペディアの一覧{anexos}；国歌と写真はウィキメディア・コモンズ（作者とライセンスは各項目の下）；首都と歴史的建造物はウィキデータ；言語と通貨は world-countries パッケージ；文字は Unicode CLDR；国境は Natural Earth。',
+REG:['アフリカ','アメリカ','アジア','ヨーロッパ','オセアニア','南極'],CONT:['北アメリカ','南アメリカ','ヨーロッパ','アフリカ','アジア','オセアニア','南極大陸'],OCE:['太平洋','大西洋','インド洋','北極海','南極海'],
+SUB:['南アメリカ','北アメリカ','中央アメリカ','カリブ海地域','北ヨーロッパ','南ヨーロッパ','西ヨーロッパ','東ヨーロッパ','中央ヨーロッパ','南東ヨーロッパ','北アフリカ','西アフリカ','東アフリカ','中部アフリカ','南部アフリカ','西アジア','中央アジア','南アジア','東アジア','東南アジア','オーストラリア・ニュージーランド','メラネシア','ミクロネシア','ポリネシア'],
+NOM:['北キプロス','ソマリランド','オーストラリア領インド洋地域','シアチェン氷河']},
+
+ar:{personas:'شخصيات صنعت التاريخ',museos:'أبرز المتاحف',aC:'{a} ق.م',ca:'نحو {a}',musicaQuitar:'♪ إيقاف الموسيقى',musicaPoner:'♪ تشغيل الموسيقى',musicaCredito:'الموسيقى: إريك ساتي، جيمنوبيدي رقم 1، عزف روبن ألسياتور (Musopen). ملكية عامة.',tocaReceta:'اضغط على طبق لترى وصفته.',verReceta:'عرض الوصفة',porciones:'{n} حصص',tiempoRec:'{x}',enEspanol:'بالإسبانية',ingredientes:'المكونات',preparacion:'طريقة التحضير',recetaOrient:'وصفة إرشادية مكتوبة استنادًا إلى مقالة',sinRecetaTxt:'لا توجد وصفة لهذا الطبق بعد.',recetas:'الوصفات',cargandoRec:'جارٍ تحميل الوصفة…',mismaEscala:'بنفس المقياس للمقارنة',pobAQ:'لا يوجد سكان دائمون: فقط العاملون في محطات الأبحاث، نحو 1100 شخص في الشتاء و5000 في الصيف.',monumentos:'معالم تاريخية',unesco:'تراث عالمي',titulo:'اكتشاف العالم',ayuda:'اسحب لتدوير الأرض، وكبّر بعجلة الفأرة أو بإصبعين، ثم المس دولة أو اسمها أو علمها.',buscar:'ابحث عن دولة…',idioma:'اللغة',cargando:'جارٍ تحميل العالم…',cargandoX:'جارٍ تحميل {x}… {n} ميغابايت',xMapa:'الخريطة',xPaises:'الدول',xBanderas:'الأعلام',xTextos:'النصوص',error:'تعذّر تحميل الخريطة. أعد تحميل الصفحة.',
+alejar:'تصغير',acercar:'تكبير',nombres:'الأسماء',banderas:'الأعلام',pausar:'إيقاف الدوران',girar:'تدوير',
+elige:'اختر دولة',eligeTxt:'المس أي دولة على الكرة الأرضية، أو ابحث عنها باسمها في الأعلى. سيظهر علمها وشكلها وعدد سكانها وما تنتجه وشعوبها وأديانها وأطعمتها وحيواناتها المميزة ونشيدها وكتابتها وشيء من تاريخها.',
+volver:'→ العودة إلى الكرة الأرضية',volverAria:'العودة إلى الكرة الأرضية',forma:'شكلها',sinFicha:'إقليم متنازع على سيادته أو ليس له مدخل خاص في المصادر المستخدمة.',
+capital:'العاصمة',habitantes:'السكان',estimado:'(تقدير {a})',puesto:'· المرتبة {i} من {n}',superficie:'المساحة',densidad:'الكثافة',porKm:'{n} شخصًا لكل كم²',idiomas:'اللغات',moneda:'العملة',
+fComida:'طعامها المميز',fFestival:'مهرجان تقليدي',foto:'صورة: {a}',autorSin:'المؤلف غير مذكور',
+escritura:'كتابتها',muestra:'مجرد عيّنة: تستخدم آلاف الرموز',himno:'نشيدها الوطني',himnoDef:'النشيد الوطني',audio:'الصوت:',sinGrab:'لا يوجد تسجيل حر لهذا النشيد في ويكيميديا كومنز.',letra:'اقرأ الكلمات والتاريخ في ويكيبيديا',enIdioma:'(بال{x})',
+comparado:'مقارنة مع {x}',compararCon:'قارن مع',mismo:'هذه هي الدولة نفسها التي تتم المقارنة بها. اختر دولة أخرى في الأعلى.',cHab:'السكان',cSup:'المساحة بالكم²',
+produce:'ما تنتجه',vende:'أكثر ما تبيعه للعالم',cosecha:'أكثر ما تزرعه وتربيه',industrias:'صناعاتها',
+pueblos:'شعوبها',pueblosSub:'الشعوب والمجموعات العرقية التي تكوّن سكانها',religiones:'أديانها',religionesSub:'توزّع السكان حسب الدين',
+comidas:'أطعمة مميزة',animales:'حيوانات رمزية',historia:'شيء من التاريخ',hoy:'الدولة اليوم',sobre:'عن الدولة',vecinos:'جيرانها',seguir:'تابع القراءة',hl:'التاريخ',pl:'الدولة',
+fuentes:'المصادر: السكان والمساحة والمنتجات والشعوب والأديان من {cia} (مترجمة)؛ النصوص من {wiki}؛ الأطعمة والحيوانات من قوائم ويكيبيديا الإسبانية {anexos}؛ الأناشيد والصور من ويكيميديا كومنز (المؤلف والرخصة تحت كل منها)؛ العواصم والمعالم من ويكي بيانات؛ اللغات والعملات من حزمة world-countries؛ الأبجديات من Unicode CLDR؛ الحدود من Natural Earth.',
+REG:['أفريقيا','الأمريكتان','آسيا','أوروبا','أوقيانوسيا','القارة القطبية الجنوبية'],CONT:['أمريكا الشمالية','أمريكا الجنوبية','أوروبا','أفريقيا','آسيا','أوقيانوسيا','أنتاركتيكا'],OCE:['المحيط الهادئ','المحيط الأطلسي','المحيط الهندي','المحيط المتجمد الشمالي','المحيط الجنوبي'],
+SUB:['أمريكا الجنوبية','أمريكا الشمالية','أمريكا الوسطى','الكاريبي','شمال أوروبا','جنوب أوروبا','غرب أوروبا','شرق أوروبا','وسط أوروبا','جنوب شرق أوروبا','شمال أفريقيا','غرب أفريقيا','شرق أفريقيا','وسط أفريقيا','جنوب القارة الأفريقية','غرب آسيا','آسيا الوسطى','جنوب آسيا','شرق آسيا','جنوب شرق آسيا','أستراليا ونيوزيلندا','ميلانيزيا','ميكرونيزيا','بولينيزيا'],
+NOM:['شمال قبرص','أرض الصومال','أقاليم أستراليا في المحيط الهندي','نهر سياتشن الجليدي']},
+
+ru:{personas:'Люди, вошедшие в историю',museos:'Самые известные музеи',aC:'{a} до н. э.',ca:'ок. {a}',musicaQuitar:'♪ Выключить музыку',musicaPoner:'♪ Включить музыку',musicaCredito:'Музыка: Эрик Сати, «Гимнопедия № 1», исполняет Робин Альсиатор (Musopen). Общественное достояние.',tocaReceta:'Нажми на блюдо, чтобы увидеть рецепт.',verReceta:'Посмотреть рецепт',porciones:'{n} порции',tiempoRec:'{x}',enEspanol:'на испанском',ingredientes:'Ингредиенты',preparacion:'Приготовление',recetaOrient:'Примерный рецепт, составленный по статье в',sinRecetaTxt:'Рецепта для этого блюда пока нет.',recetas:'рецепты',cargandoRec:'Загружаем рецепт…',mismaEscala:'В одном масштабе, для сравнения',pobAQ:'Постоянного населения нет: только сотрудники научных станций, около 1100 человек зимой и 5000 летом.',monumentos:'Исторические памятники',unesco:'Всемирное наследие',titulo:'Открываем мир',ayuda:'Тяни, чтобы вращать Землю, приближай колёсиком или двумя пальцами и нажми на страну, её название или флаг.',buscar:'Найти страну…',idioma:'Язык',cargando:'Загружаем мир…',cargandoX:'Загружаем {x}… {n} МБ',xMapa:'карту',xPaises:'страны',xBanderas:'флаги',xTextos:'тексты',error:'Не удалось загрузить карту. Обнови страницу.',
+alejar:'Отдалить',acercar:'Приблизить',nombres:'Названия',banderas:'Флаги',pausar:'Остановить вращение',girar:'Вращать',
+elige:'Выбери страну',eligeTxt:'Нажми на любую страну на глобусе или найди её по названию вверху. Появятся её флаг, форма, сколько там живёт людей, что она производит, её народы, религии, типичные блюда и животные, гимн, письменность и немного истории.',
+volver:'← Назад к глобусу',volverAria:'Назад к глобусу',forma:'Её форма',sinFicha:'Территория со спорным суверенитетом или без отдельной статьи в использованных источниках.',
+capital:'Столица',habitantes:'Население',estimado:'(оценка {a})',puesto:'· {i}-е место из {n}',superficie:'Площадь',densidad:'Плотность',porKm:'{n} человек на км²',idiomas:'Языки',moneda:'Валюта',
+fComida:'Типичное блюдо',fFestival:'Типичный праздник',foto:'Фото: {a}',autorSin:'автор не указан',
+escritura:'Письменность',muestra:'только пример: в ней тысячи знаков',himno:'Государственный гимн',himnoDef:'Государственный гимн',audio:'Аудио:',sinGrab:'На Викискладе нет свободной записи этого гимна.',letra:'Текст и история гимна в Википедии',enIdioma:'(на языке: {x})',
+comparado:'По сравнению с {x}',compararCon:'Сравнить с',mismo:'Это та же страна, с которой идёт сравнение. Выбери другую вверху.',cHab:'Население',cSup:'Площадь, км²',
+produce:'Что она производит',vende:'Что больше всего продаёт миру',cosecha:'Что больше всего выращивает и разводит',industrias:'Её отрасли',
+pueblos:'Её народы',pueblosSub:'Народы и этнические группы, составляющие население',religiones:'Её религии',religionesSub:'Как население распределяется по религиям',
+comidas:'Типичные блюда',animales:'Животные-символы',historia:'Немного истории',hoy:'Страна сегодня',sobre:'О стране',vecinos:'Её соседи',seguir:'Читать дальше',hl:'история',pl:'страна',
+fuentes:'Источники: население, площадь, продукция, народы и религии — {cia} (в переводе); тексты — {wiki}; блюда и животные — списки испанской Википедии {anexos}; гимны и фото — Викисклад (автор и лицензия под каждым); столицы и памятники — Викиданные; языки и валюты — пакет world-countries; алфавиты — Unicode CLDR; границы — Natural Earth.',
+REG:['Африка','Америка','Азия','Европа','Океания','Антарктика'],CONT:['Северная Америка','Южная Америка','Европа','Африка','Азия','Океания','Антарктида'],OCE:['Тихий океан','Атлантический океан','Индийский океан','Северный Ледовитый океан','Южный океан'],
+SUB:['Южная Америка','Северная Америка','Центральная Америка','Карибский бассейн','Северная Европа','Южная Европа','Западная Европа','Восточная Европа','Центральная Европа','Юго-Восточная Европа','Северная Африка','Западная Африка','Восточная Африка','Центральная Африка','Южная Африка','Западная Азия','Центральная Азия','Южная Азия','Восточная Азия','Юго-Восточная Азия','Австралия и Новая Зеландия','Меланезия','Микронезия','Полинезия'],
+NOM:['Северный Кипр','Сомалиленд','Австралийские территории в Индийском океане','Ледник Сиачен']}
+};
+
+</script>
+<dialog id="receta"><button class="x" aria-label="×">✕</button><div class="rc"></div></dialog>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson.min.js"></script>
+<script>
+{
+const COLOR={Africa:'#e0a458',Americas:'#6cc58f',Asia:'#e57a6e',Europe:'#7fa7e8',Oceania:'#c99be0',Antarctic:'#e8eef7'};
+const REGK=['Africa','Americas','Asia','Europe','Oceania','Antarctic'];
+const CONT=[[-100,46.5],[-62,-24],[22,56],[22,8],[92,46],[136,-30],[30,-77]];
+const OCEANO=[[0,-145,8],[0,172,-8],[0,-115,-38],[1,-40,28],[1,-10,-36],[2,78,-22],[3,-30,85],[4,75,-60],[4,-110,-64]];
+const SIN_ISO={'Kosovo':'XK','N. Cyprus':null,'Somaliland':null};
+const NOMK=['N. Cyprus','Somaliland','Indian Ocean Ter.','Siachen Glacier'];
+const LOC={es:'es-CL',en:'en',pt:'pt-BR',fr:'fr',de:'de',it:'it',zh:'zh-CN',ja:'ja',ar:'ar-u-nu-latn',ru:'ru'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='es',TX={},MER={};
+const t=(k,v)=>{let s=I18N[L][k]??I18N.es[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const fmt=n=>n==null?'—':n.toLocaleString(LOC[L]);
+let dnL,dnM,dnS;
+function nombresIntl(){try{dnL=new Intl.DisplayNames([LOC[L]],{type:'language'});dnM=new Intl.DisplayNames([LOC[L]],{type:'currency'});dnS=new Intl.DisplayNames([LOC[L]],{type:'script'})}catch(e){dnL=dnM=dnS=null}}
+const nomLengua=(code,en)=>{try{const n=dnL&&dnL.of(code);if(n&&n.toLowerCase()!==code)return n}catch(e){}return en};
+const nomEscritura=c=>{try{return dnS?dnS.of(c):c}catch(e){return c}};
+const nomMoneda=c=>{try{return dnM?dnM.of(c):c}catch(e){return c}};
+const nomSub=s=>{const i=SUBK.indexOf(s);return i<0?s:t('SUB')[i]};
+const nomReg=r=>{const i=REGK.indexOf(r);return i<0?r:t('REG')[i]};
+const nomSinFicha=n=>{const i=NOMK.indexOf(n);return i<0?n:t('NOM')[i]};
+/* datos del país en el idioma activo: paises.json (español y datos comunes) + textos_<idioma>.json */
+function D(iso){
+  const p=P[iso];if(!p||L==='es'||!TX[L])return p;
+  const x=TX[L][iso];if(!x)return p;
+  MER[L]=MER[L]||{};if(MER[L][iso])return MER[L][iso];
+  const m=Object.assign({},p,x);
+  for(const k of ['capital','exporta','agro','industria','pueblos','religiones'])if(x[k]==null)m[k]=p[k];
+  if(x.pueblos==null)m.pueblosAnio=p.pueblosAnio;if(x.religiones==null)m.religionesAnio=p.religionesAnio;
+  if(p.fotos){m.fotos={};for(const k in p.fotos)m.fotos[k]=Object.assign({},p.fotos[k],(x.fotos||{})[k]||{})}
+  if(p.himno)m.himno=Object.assign({},p.himno,x.himno||{});
+  if(p.monumentos)m.monumentos=p.monumentos.map((o,i)=>Object.assign({},o,(x.monumentos||[])[i]||{}));
+  return MER[L][iso]=m;
+}
+const canvas=$('#globo'),ctx=canvas.getContext('2d'),escena=$('#escena'),etq=$('#etiqueta');
+let W=600,dpr=1,base=280,zoomK=1,girando=!matchMedia('(prefers-reduced-motion: reduce)').matches,sel=null,hover=null,anim=null;
+const proj=d3.geoOrthographic().clipAngle(90).rotate([70,-20]);
+const path=d3.geoPath(proj,ctx),grat=d3.geoGraticule10();
+let feats=[],P={},FL={},porIso={},tierra,verBand=true,verNom=true,ZONAS={};
+
+async function bajar(url,etiqueta){
+  const r=await fetch(url);if(!r.ok)throw new Error(url);
+  const rd=r.body.getReader();let n=0,partes=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;partes.push(value);n+=value.length;const c=$('#carga');if(c)c.textContent=t('cargandoX',{x:t(etiqueta),n:(n/1048576).toFixed(1)})}
+  return JSON.parse(new TextDecoder().decode(await new Blob(partes).arrayBuffer()));
+}
+function medir(){const r=escena.getBoundingClientRect();W=Math.max(200,Math.min(r.width,r.height||r.width));dpr=devicePixelRatio||1;canvas.width=W*dpr;canvas.height=W*dpr;canvas.style.width=canvas.style.height=W+'px';base=W/2-10;proj.translate([W/2,W/2]).scale(base*zoomK);dibujar()}
+let pend=false;
+function dibujar(){if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;dibujarYa()})}}
+function dibujarYa(){
+  if(!feats.length)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,W);ctx.direction=L==='ar'?'rtl':'ltr';
+  const r=proj.scale(),c=W/2;
+  const g=ctx.createRadialGradient(c,c,r*.9,c,c,r*1.08);g.addColorStop(0,'#4aa3ff55');g.addColorStop(1,'#4aa3ff00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c,c,r*1.08,0,7);ctx.fill();
+  const o=ctx.createRadialGradient(c-r*.35,c-r*.35,r*.1,c,c,r);o.addColorStop(0,'#1d6fc2');o.addColorStop(1,'#08305f');
+  ctx.fillStyle=o;ctx.beginPath();path({type:'Sphere'});ctx.fill();
+  ctx.beginPath();path(grat);ctx.strokeStyle='#ffffff18';ctx.lineWidth=.6;ctx.stroke();
+  for(const f of feats){ctx.beginPath();path(f);ctx.fillStyle=f===sel?'#ffc93c':f===hover?'#fff':(COLOR[f.p?.region]||'#b9c2cf');ctx.fill()}
+  ctx.beginPath();path(tierra);ctx.strokeStyle='#0b1a33';ctx.lineWidth=.7;ctx.stroke();
+  if(sel){ctx.beginPath();path(sel);ctx.strokeStyle='#000';ctx.lineWidth=1.6;ctx.stroke()}
+  if(verNom)etiquetas('cont');
+  marcas();
+  if(verNom)etiquetas('oce');
+}
+function etiquetas(cual){
+  const rot=proj.rotate(),cen=[-rot[0],-rot[1]],k=proj.scale();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  const poner=(l,tam,estilo,relleno,borde)=>{for(const [tx,lo,la] of l){const d=d3.geoDistance([lo,la],cen);if(d>1.3)continue;
+    const [x,y]=proj([lo,la]);ctx.globalAlpha=Math.min(1,(1.3-d)*3.5);ctx.font=`${estilo} ${tam}px Sora,system-ui,sans-serif`;
+    ctx.lineWidth=Math.max(3,tam/4);ctx.strokeStyle=borde;ctx.strokeText(tx,x,y);ctx.fillStyle=relleno;ctx.fillText(tx,x,y)}};
+  if(cual==='oce')poner(OCEANO.map(([i,a,b])=>[t('OCE')[i],a,b]),Math.round(Math.max(12,Math.min(22,k*.042))),'italic 600','#cfe6ff','#06284fcc');
+  else{const sep=L==='ar'||L==='zh'||L==='ja'?0:Math.round(Math.max(3,k*.012));ctx.letterSpacing=sep+'px';
+    poner(CONT.map(([a,b],i)=>[t('CONT')[i].toLocaleUpperCase(LOC[L]),a,b]),Math.round(Math.max(15,Math.min(34,k*.06))),'800','#ffffffa6','#0b1a3344');
+    ctx.letterSpacing='0px'}
+  ctx.globalAlpha=1;
+}
+function marcas(){
+  const rot=proj.rotate(),cen=[-rot[0],-rot[1]],k=proj.scale(),noms=[];
+  for(const f of feats){
+    if(!f.ancla)continue;
+    const d=d3.geoDistance(f.ancla,cen);if(d>1.35)continue;
+    const w=Math.min(46,f.tam*k*(f===sel?1.4:1)),ok=w>=11||f===sel,bw=Math.max(w,f===sel?18:0);
+    const [x,y]=proj(f.ancla),h=bw*2/3,a=Math.min(1,(1.35-d)*4);
+    const band=verBand&&ok&&f.img&&f.img.complete&&f.img.naturalWidth;
+    if(band){ctx.globalAlpha=a;ctx.fillStyle='#0006';ctx.fillRect(x-bw/2+1.5,y-h/2+1.5,bw,h);
+      ctx.drawImage(f.img,x-bw/2,y-h/2,bw,h);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(x-bw/2,y-h/2,bw,h)}
+    if(verNom&&(w>=20||f===sel)){const fs=Math.round(Math.max(11,Math.min(15,w*.34)));noms.push([f.nom,x,band?y+h/2+fs*.75:y,fs,a,f===sel])}
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  for(const [tx,x,y,fs,a,s1] of noms){ctx.globalAlpha=a;ctx.font=`600 ${fs}px Sora,system-ui,sans-serif`;
+    ctx.lineWidth=3;ctx.strokeStyle='#0b1a33e6';ctx.strokeText(tx,x,y);ctx.fillStyle=s1?'#ffc93c':'#fff';ctx.fillText(tx,x,y)}
+  ctx.globalAlpha=1;
+}
+const nomDe=f=>f.p?D(f.p.iso).nombre:nomSinFicha(f.properties.name);
+function prepararBanderas(){
+  for(const f of feats){
+    f.nom=nomDe(f);
+    const polys=f.geometry.type==='MultiPolygon'?f.geometry.coordinates.map(c=>({type:'Polygon',coordinates:c})):[f.geometry];
+    let mayor=polys[0],am=-1;for(const g of polys){const a=d3.geoArea(g);if(a<2*Math.PI&&a>am){am=a;mayor=g}}
+    f.ancla=d3.geoCentroid(mayor);f.tam=Math.sqrt(Math.max(am,0))*0.55;
+    if(f.p&&FL[f.p.iso]){const im=new Image();im.onload=()=>dibujar();im.src=bandera(f.p.iso);f.img=im}
+  }
+}
+function enPunto(x,y){const ll=proj.invert([x,y]);if(!ll)return null;const rot=proj.rotate();
+  if(d3.geoDistance(ll,[-rot[0],-rot[1]])>Math.PI/2)return null;
+  return feats.find(f=>d3.geoContains(f,ll))||null}
+function volarA(f){
+  const [lo,la]=d3.geoCentroid(f),a=proj.rotate(),b=[-lo,-la];
+  const [[w,s],[e,n]]=d3.geoBounds(f),span=Math.max((e-w+360)%360||360,n-s),i=d3.interpolate(a,b),k0=zoomK,k1=Math.max(1,Math.min(5,70/span));
+  if(anim)anim.stop();const t0=performance.now();
+  anim=d3.timer(()=>{const tt=Math.min(1,(performance.now()-t0)/1100),e=d3.easeCubicInOut(tt);
+    proj.rotate(i(e));zoomK=k0+(k1-k0)*e;proj.scale(base*zoomK);dibujar();if(tt>=1){anim.stop();anim=null}});
+}
+const textoGiro=()=>{$('#giro').textContent=girando?t('pausar'):t('girar')};
+function elegir(f,volar=true){sel=f;girando=false;textoGiro();if(volar)volarA(f);else dibujar();ficha(f)}
+
+/* arrastre, rueda y pellizco */
+let pts=new Map(),dist0=null,k0=1,movido=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);movido=0;if(anim){anim.stop();anim=null}
+  if(pts.size===2){const [a,b]=[...pts.values()];dist0=Math.hypot(a[0]-b[0],a[1]-b[1]);k0=zoomK}});
+canvas.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const f=enPunto(e.offsetX,e.offsetY);if(f!==hover){hover=f;dibujar()}
+      if(f){etq.style.display='block';etq.style.left=e.offsetX+'px';etq.style.top=e.offsetY+'px';etq.textContent=nomDe(f)}else etq.style.display='none'}return}
+  const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pts.size===2){const [a,b]=[...pts.values()];zoomK=Math.max(.7,Math.min(12,k0*Math.hypot(a[0]-b[0],a[1]-b[1])/dist0));proj.scale(base*zoomK);movido+=10;dibujar();return}
+  const dx=e.offsetX-prev[0],dy=e.offsetY-prev[1];movido+=Math.abs(dx)+Math.abs(dy);
+  const s=75/(proj.scale()),r=proj.rotate();proj.rotate([r[0]+dx*s,Math.max(-89,Math.min(89,r[1]-dy*s)),r[2]]);
+  if(movido>4){girando=false;textoGiro()}dibujar()});
+const soltar=e=>{const ok=pts.size===1&&movido<=4;pts.delete(e.pointerId);if(pts.size<2)dist0=null;
+  if(ok&&e.type==='pointerup'){const f=enPunto(e.offsetX,e.offsetY);if(f)elegir(f)}};
+canvas.addEventListener('pointerup',soltar);canvas.addEventListener('pointercancel',soltar);
+canvas.addEventListener('pointerleave',()=>{if(hover){hover=null;dibujar()}etq.style.display='none'});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoomK=Math.max(.7,Math.min(12,zoomK*Math.exp(-e.deltaY*.0015)));proj.scale(base*zoomK);dibujar()},{passive:false});
+const zoomA=f=>{zoomK=Math.max(.7,Math.min(12,zoomK*f));proj.scale(base*zoomK);dibujar()};
+$('#mas').onclick=()=>zoomA(1.4);$('#menos').onclick=()=>zoomA(1/1.4);
+$('#nombres').onclick=e=>{verNom=!verNom;e.currentTarget.setAttribute('aria-pressed',verNom);dibujar()};
+$('#banderas').onclick=e=>{verBand=!verBand;e.currentTarget.setAttribute('aria-pressed',verBand);dibujar()};
+$('#giro').onclick=()=>{girando=!girando;textoGiro()};
+/* música de fondo: Satie, Gymnopédie n.º 1 (Robin Alciatore, Musopen, dominio público). Los navegadores no dejan
+   que suene sola: parte con el primer toque en la página, si está encendida. Se calla mientras suena un himno. */
+const mus=new Audio('musica/gymnopedie1.mp3');mus.loop=true;mus.volume=.35;mus.preload='none';
+let musOn=true;try{musOn=localStorage.getItem('globo-musica')!=='no'}catch(x){}
+const textoMus=()=>{const b=$('#musica');b.textContent=musOn?t('musicaQuitar'):t('musicaPoner');b.setAttribute('aria-pressed',musOn);b.title=t('musicaCredito')};
+const sonar=()=>{if(musOn&&![...document.querySelectorAll('#ficha audio')].some(a=>!a.paused))mus.play().catch(()=>{})};
+$('#musica').onclick=e=>{e.stopPropagation();musOn=!musOn;try{localStorage.setItem('globo-musica',musOn?'si':'no')}catch(x){}textoMus();musOn?sonar():mus.pause()};
+const primerToque=()=>{removeEventListener('pointerdown',primerToque,true);removeEventListener('keydown',primerToque,true);sonar()};
+addEventListener('pointerdown',primerToque,true);addEventListener('keydown',primerToque,true);
+document.addEventListener('play',e=>{if(e.target!==mus)mus.pause()},true);
+document.addEventListener('pause',e=>{if(e.target!==mus)setTimeout(sonar,300)},true);
+document.addEventListener('ended',e=>{if(e.target!==mus)setTimeout(sonar,300)},true);
+textoMus();
+d3.timer(()=>{if(girando&&!pts.size&&!anim){const r=proj.rotate();proj.rotate([r[0]+.12,r[1],r[2]]);dibujar()}});
+
+/* ficha del país */
+function formaSVG(f){
+  const pr=d3.geoAzimuthalEqualArea().rotate(d3.geoCentroid(f).map(x=>-x)).fitExtent([[6,6],[134,134]],f);
+  return `<svg viewBox="0 0 140 140" role="img" aria-label="${esc(t('forma'))}"><path d="${d3.geoPath(pr)(f)}" fill="${COLOR[f.p?.region]||'#ccc'}" stroke="#fff" stroke-width="1"/></svg>`;
+}
+/* las dos formas a la misma escala, cada una en su proyección de áreas iguales, para comparar tamaños */
+function comparaFormas(f,g,c1,c2){
+  const W=230,H=130,pie=18,pr=x=>d3.geoAzimuthalEqualArea().rotate(d3.geoCentroid(x).map(v=>-v)).scale(1).translate([0,0]);
+  const a=[f,g].map(x=>{const p=pr(x),b=d3.geoPath(p).bounds(x);return {x,p,b,w:b[1][0]-b[0][0],h:b[1][1]-b[0][1]}});
+  const k=Math.min((H-pie-8)/Math.max(a[0].h,a[1].h),(W/2-12)/Math.max(a[0].w,a[1].w));const out=[];
+  a.forEach((o,i)=>{const cx=W/4+i*W/2;o.p.scale(k).translate([cx-(o.b[0][0]+o.w/2)*k,(H-pie)/2-(o.b[0][1]+o.h/2)*k]);
+    const d=d3.geoPath(o.p)(o.x)||'',chico=o.w*k<3&&o.h*k<3;
+    out.push(chico?`<circle cx="${cx.toFixed(1)}" cy="${((H-pie)/2).toFixed(1)}" r="2.5" fill="${i?c2:c1}"/>`:`<path d="${d}" fill="${i?c2:c1}" stroke="#fff" stroke-width=".6"/>`);
+    const n=nomDe(o.x);out.push(`<text x="${cx.toFixed(1)}" y="${H-4}" text-anchor="middle">${esc(n.length>18?n.slice(0,17)+'…':n)}</text>`)});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('mismaEscala'))}">${out.join('')}</svg>`;
+}
+const bandera=iso=>FL[iso]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FL[iso]):'';
+const rk=(campo,iso)=>{const l=Object.values(P).filter(x=>x[campo]&&x.independiente).sort((a,b)=>b[campo]-a[campo]);const i=l.findIndex(x=>x.iso===iso);return i<0?'':`<small>${esc(t('puesto',{i:i+1,n:l.length}))}</small>`};
+const enl=(u,tx)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tx)}</a>`;
+/* nota «(en inglés)» cuando un enlace o un texto no está en el idioma activo */
+const otraLengua=l=>l&&l!==L?` <small>${esc(t('enIdioma',{x:nomLengua(l,l)}))}</small>`:'';
+const lenguaUrl=u=>{const m=/^https:\/\/([a-z-]+)\.wikipedia\.org\//.exec(u||'');return m?m[1]:null};
+function texto(bloque,id){
+  if(!bloque||!bloque.t.length)return '';
+  const corto=bloque.t.slice(0,2),resto=bloque.t.slice(2);
+  return `${bloque.idioma&&bloque.idioma!==L?`<p class="sub">${esc(t('enIdioma',{x:nomLengua(bloque.idioma,bloque.idioma)}))}</p>`:''}<div class="texto" ${bloque.idioma?`lang="${esc(bloque.idioma)}" dir="ltr"`:''}>${corto.map(p=>`<p>${esc(p)}</p>`).join('')}${resto.length?`<div id="${id}" hidden>${resto.map(p=>`<p>${esc(p)}</p>`).join('')}</div><button class="mas" data-abre="${id}">${esc(t('seguir'))}</button>`:''}</div>`;
+}
+/* «grupo: [menos de] 12,3 % (detalle)»: la barra se dibuja con el número, el resto se muestra tal cual */
+const pueblos=(l,c)=>`<ul class="pueblos">${l.map(x=>{const m=x.match(/^(.*?)[:：]\s*([^\d:：]*?)\s*(\d+(?:[.,]\d+)?)\s*%\s*(.*)$/);
+  if(!m)return `<li>${esc(x)}</li>`;const v=parseFloat(m[3].replace(',','.'));
+  const pre=m[2];let post=m[4],suf='';if(post&&post.length<=3&&!/[\s(（]/.test(post)){suf=post;post=''}
+  return `<li>${esc(m[1])}${post?` <small>${esc(post)}</small>`:''}<b>${pre?esc(pre)+' ':''}${esc(m[3])} %${suf?esc(suf):''}</b><div><i style="width:${Math.min(100,Math.max(.6,v)).toFixed(1)}%${c?';background:'+c:''}"></i></div></li>`}).join('')}</ul>`;
+const im=f=>f.sp?`<div class="sp${f.sp.length>2?' ret':''}" role="img" aria-label="${esc(f.nombre)}" style="background-image:url('${esc(f.foto)}');background-size:${f.sp.length>2?200:100}% ${f.sp[1]*100}%;background-position:${f.sp[2]?100:0}% ${f.sp[1]>1?(f.sp[0]/(f.sp[1]-1)*100).toFixed(3):0}%"></div>`:`<img src="${esc(f.foto)}" alt="${esc(f.nombre)}" loading="lazy">`;
+const foto=(f,tit)=>f?`<figure${f.receta?` data-receta="${esc(f.receta)}"`:''}>${im(f)}<figcaption>${esc(tit)}<b>${f.articulo?enl(f.articulo,f.nombre):esc(f.nombre)}</b><small>${esc(t('foto',{a:f.autor||t('autorSin')}))}${f.licencia?' · '+esc(f.licencia):''} · ${enl(f.credito,'Wikimedia Commons')}</small>${f.receta?`<button class="verrec" data-receta="${esc(f.receta)}">${esc(t('verReceta'))}</button>`:''}</figcaption></figure>`:'';
+const fotos=x=>x&&(x.comida||x.festival)?`<div class="fotos">${foto(x.comida,t('fComida'))}${foto(x.festival,t('fFestival'))}</div>`:'';
+const anio=x=>{if(!x)return'?';const a=x[0]<0?t('aC',{a:-x[0]}):String(x[0]);return x[1]?t('ca',{a}):a};
+const anios=o=>o.fechas||(o.nac&&o.muerte&&o.nac[0]<0&&o.muerte[0]<0?`${anio([-o.nac[0],o.nac[1]])} – ${anio(o.muerte)}`:`${anio(o.nac)} – ${anio(o.muerte)}`);
+const credito=m=>`<small>${esc(t('foto',{a:m.autor||t('autorSin')}))}${m.licencia?' · '+esc(m.licencia):''} · ${enl(m.credito,'Wikimedia Commons')}</small>`;
+const seccion=(l,tit,cl,sub)=>l&&l.length?`<h3>${esc(t(tit))}</h3><div class="fotos ${cl}">${l.map(m=>`<figure>${im(m)}<figcaption><b>${m.articulo?enl(m.articulo,m.nombre):esc(m.nombre)}${otraLengua(lenguaUrl(m.articulo))}</b>${sub?`<span class="anios">${esc(sub(m))}</span>`:''}<span class="desc">${esc(m.texto)}</span>${credito(m)}</figcaption></figure>`).join('')}</div>`:'';
+const monumentos=l=>l&&l.length?`<h3>${esc(t('monumentos'))}</h3><div class="fotos">${l.map(m=>`<figure>${im(m)}<figcaption>${m.unesco?`<span class="unesco">${esc(t('unesco'))}</span>`:''}<b>${m.articulo?enl(m.articulo,m.nombre):esc(m.nombre)}${otraLengua(lenguaUrl(m.articulo))}</b>${m.desc?`<span class="desc">${esc(m.desc)}</span>`:''}<small>${esc(t('foto',{a:m.autor||t('autorSin')}))}${m.licencia?' · '+esc(m.licencia):''} · ${enl(m.credito,'Wikimedia Commons')}</small></figcaption></figure>`).join('')}</div>`:'';
+const chips=a=>a&&a.length?`<ul class="chips">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+const volverBtn=()=>`<button class="volver" id="volver" aria-label="${esc(t('volverAria'))}">${esc(t('volver'))}</button>`;
+function ficha(f){
+  const el=$('#ficha');
+  if(!f){el.innerHTML=`<div class="vacio"><h2>${esc(t('elige'))}</h2><p>${esc(t('eligeTxt'))}</p><ul class="leyenda">${REGK.filter(k=>k!=='Antarctic').map(k=>`<li><i style="background:${COLOR[k]}"></i>${esc(nomReg(k))}</li>`).join('')}</ul></div>`;return}
+  if(!f.p){el.innerHTML=volverBtn()+`<div class="cab"><div><h2>${esc(nomDe(f))}</h2><p>${esc(t('sinFicha'))}</p></div></div><div class="duo"><div class="forma">${formaSVG(f)}${esc(t('forma'))}</div></div>`;return}
+  const p=D(f.p.iso),cl=P[REF]&&D(REF),dens=p.pob&&p.area?Math.round(p.pob/p.area):null;
+  const barra=(v,m,lbl,c)=>`<div class="barra"><span>${esc(lbl)}</span><div><i style="width:${Math.max(.5,v/m*100).toFixed(1)}%;${c?'background:#7fa7e8':''}"></i></div><span>${fmt(v)}</span></div>`;
+  const comp=(v,ref,tit)=>{if(!v||!ref)return '';const m=Math.max(v,ref);return `<p class="sub">${esc(tit)}</p>${barra(v,m,p.nombre)}${barra(ref,m,cl.nombre,1)}`};
+  const vec=p.vecinos.filter(v=>P[v]);
+  const h=p.himno,letraL=lenguaUrl(h&&h.articulo);
+  const wl=[p.hist?.url&&enl(p.hist.url,t('hl')),p.pais?.url&&enl(p.pais.url,t('pl'))].filter(Boolean).join(', ');
+  const anexos=enl('https://es.wikipedia.org/wiki/Anexo:Platos_nacionales','Platos nacionales')+', '+enl('https://es.wikipedia.org/wiki/Anexo:Animales_emblem%C3%A1ticos_de_cada_pa%C3%ADs','Animales emblemáticos de cada país');
+  el.innerHTML=volverBtn()+`
+  <div class="cab">${FL[p.iso]?`<img src="${bandera(p.iso)}" alt="${esc(p.nombre)}">`:''}
+    ${cl&&p.iso!==REF&&porIso[REF]?`<figure class="compara">${comparaFormas(f,porIso[REF],'#ffc93c','#7fa7e8')}<figcaption>${esc(t('mismaEscala'))}</figcaption></figure>`:''}
+    <div><h2>${esc(p.nombre)}</h2><p>${esc([...new Set([p.oficial,p.subregion?nomSub(p.subregion):nomReg(p.region)].filter(x=>x&&x!==p.nombre))].join(' · '))}</p></div></div>
+  <div class="duo">
+    <div class="forma">${formaSVG(f)}${esc(t('forma'))}</div>
+    <dl>
+      <dt>${esc(t('capital'))}</dt><dd>${esc(p.capital.join(', ')||'—')}</dd>
+      <dt>${esc(t('habitantes'))}</dt><dd>${p.iso==='AQ'&&!p.pob?`<small>${esc(t('pobAQ'))}</small>`:fmt(p.pob)} ${p.pobAnio?`<small>${esc(t('estimado',{a:p.pobAnio}))}</small>`:''} ${p.independiente?rk('pob',p.iso):''}</dd>
+      <dt>${esc(t('superficie'))}</dt><dd>${fmt(p.area)} km² ${p.independiente?rk('area',p.iso):''}</dd>
+      <dt>${esc(t('densidad'))}</dt><dd>${dens!=null?esc(t('porKm',{n:fmt(dens)})):'—'}</dd>
+      <dt>${esc(t('idiomas'))}</dt><dd>${esc(p.idiomas.map((c,i)=>nomLengua(c,p.idiomasEn[i])).join(', ')||'—')}</dd>
+      <dt>${esc(t('moneda'))}</dt><dd>${esc(p.monedas.map(nomMoneda).join(', ')||'—')}</dd>
+    </dl>
+  </div>
+  ${fotos(p.fotos)}
+  <div id="xpersonas"></div>
+  ${monumentos(p.monumentos)}
+  <div id="xmuseos"></div>
+  ${p.alfabeto&&p.alfabeto.letras.length?`<h3>${esc(t('escritura'))}</h3><p class="sub">${esc(nomLengua(p.alfabeto.lengua,p.alfabeto.lengua))}${p.alfabeto.escritura?' · '+esc(nomEscritura(p.alfabeto.escritura)):''}${p.alfabeto.muestra?' · '+esc(t('muestra')):''}</p><div class="letras" lang="${esc(p.alfabeto.lengua)}">${p.alfabeto.letras.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+  ${h?`<h3>${esc(t('himno'))}</h3><div class="himno"><b>${esc(h.nombre||t('himnoDef'))}</b>
+    ${h.audio?`<audio controls preload="none" src="${esc(h.audio)}"></audio><small>${esc(t('audio'))} ${enl(h.archivo,'Wikimedia Commons')}</small>`:`<small>${esc(t('sinGrab'))}</small>`}
+    ${h.articulo?`<span>${enl(h.articulo,t('letra'))}${otraLengua(letraL)}</span>`:''}</div>`:''}
+  ${cl?`<h3>${esc(t('comparado',{x:cl.nombre}))}</h3><label class="sub refsel">${esc(t('compararCon'))} <select id="refsel">${opcionesRef()}</select></label>
+    ${p.iso===REF?`<p class="sub">${esc(t('mismo'))}</p>`:comp(p.pob,cl.pob,t('cHab'))+comp(p.area,cl.area,t('cSup'))}`:''}
+  ${p.exporta.length||p.agro.length||p.industria.length?`<h3>${esc(t('produce'))}</h3>
+    ${p.exporta.length?`<p class="sub">${esc(t('vende'))}${p.exportaAnio?` (${p.exportaAnio})`:''}</p>${chips(p.exporta)}`:''}
+    ${p.agro.length?`<p class="sub">${esc(t('cosecha'))}</p>${chips(p.agro)}`:''}
+    ${p.industria.length?`<p class="sub">${esc(t('industrias'))}</p>${chips(p.industria)}`:''}`:''}
+  ${p.pueblos.length?`<h3>${esc(t('pueblos'))}</h3><p class="sub">${esc(t('pueblosSub'))}${p.pueblosAnio?` (${esc(p.pueblosAnio)})`:''}</p>${pueblos(p.pueblos)}`:''}
+  ${p.religiones&&p.religiones.length?`<h3>${esc(t('religiones'))}</h3><p class="sub">${esc(t('religionesSub'))}${p.religionesAnio?` (${esc(p.religionesAnio)})`:''}</p>${pueblos(p.religiones,'#c99be0')}`:''}
+  ${p.comidas.length?`<h3>${esc(t('comidas'))}</h3>${p.recetas&&p.recetas.some(Boolean)?`<p class="sub">${esc(t('tocaReceta'))}</p>`:''}<ul class="chips">${p.comidas.map((x,i)=>p.recetas&&p.recetas[i]?`<li style="background:none;padding:0"><button class="rec" data-receta="${esc(p.recetas[i])}">${esc(x)}</button></li>`:`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${p.animales.length?`<h3>${esc(t('animales'))}</h3>${chips(p.animales)}`:''}
+  ${p.hist?`<h3>${esc(t('historia'))}</h3>${texto(p.hist,'mh')}`:''}
+  ${p.pais?`<h3>${esc(p.hist?t('hoy'):t('sobre'))}</h3>${texto(p.pais,'mp')}`:''}
+  ${vec.length?`<h3>${esc(t('vecinos'))}</h3><ul class="chips">${vec.map(v=>`<li style="background:none;padding:0"><button data-iso="${v}">${esc(D(v).nombre)}</button></li>`).join('')}</ul>`:''}
+  <p class="fuentes">${t('fuentes',{cia:enl('https://www.cia.gov/the-world-factbook/','CIA World Factbook'),wiki:'Wikipedia'+(wl?` (${wl})`:''),anexos})}</p>`;
+  gente(p.iso);
+  el.scrollTop=0;
+  if(innerWidth<=900)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* personas y museos: un archivo por idioma, se baja al abrir el primer país y no al cargar la página */
+const GEN={};
+function gente(iso){
+  const l=L,g=GEN[l];
+  if(!g||g.then){(g||(GEN[l]=fetch('gente_'+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(d=>{GEN[l]=d;if(L===l&&sel&&sel.p&&sel.p.iso===iso)gente(iso)},()=>{delete GEN[l]});return}
+  const d=g[iso];if(!d)return;
+  $('#xpersonas').innerHTML=seccion(d.personas,'personas','gente',anios);$('#xmuseos').innerHTML=seccion(d.museos,'museos','');
+}
+let REF='CL';
+const opcionesRef=()=>Object.values(P).filter(x=>x.independiente&&x.pob).map(x=>D(x.iso)).sort((a,b)=>a.nombre.localeCompare(b.nombre,LOC[L])).map(x=>`<option value="${x.iso}"${x.iso===REF?' selected':''}>${esc(x.nombre)}</option>`).join('');
+function zonaPais(){try{const z=ZONAS[Intl.DateTimeFormat().resolvedOptions().timeZone];if(z&&P[z])return z}catch(e){}return null}
+function paisPropio(){
+  try{const g=localStorage.getItem('globo-comparar');if(g&&P[g])return g}catch(e){}
+  const z=zonaPais();if(z)return z;
+  for(const l of navigator.languages||[navigator.language]){const m=/-([A-Z]{2})$/i.exec(l||'');if(m&&P[m[1].toUpperCase()])return m[1].toUpperCase()}
+  return 'CL';
+}
+/* idioma: el elegido antes; si no, la lengua principal del país donde está el equipo; si no, la del navegador */
+function idiomaInicial(){
+  try{const g=localStorage.getItem('globo-idioma');if(g&&I18N[g])return g}catch(e){}
+  const z=zonaPais(),lz=z&&P[z].alfabeto&&P[z].alfabeto.lengua;if(lz&&I18N[lz])return lz;
+  for(const l of navigator.languages||[navigator.language]){const b=(l||'').slice(0,2).toLowerCase();if(I18N[b])return b}
+  return 'en';
+}
+async function ponerIdioma(l,guardar){
+  if(l!=='es'&&!TX[l]){try{TX[l]=await bajar('textos_'+l+'.json','xTextos')}catch(e){TX[l]={}}}
+  L=l;nombresIntl();
+  if(guardar)try{localStorage.setItem('globo-idioma',l)}catch(e){}
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.title=t('titulo');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('#q').placeholder=t('buscar');$('#q').setAttribute('aria-label',t('buscar'));
+  $('#idioma').setAttribute('aria-label',t('idioma'));$('#idioma').value=l;
+  $('#menos').setAttribute('aria-label',t('alejar'));$('#mas').setAttribute('aria-label',t('acercar'));
+  canvas.setAttribute('aria-label',t('titulo'));textoGiro();textoMus();
+  for(const f of feats)f.nom=nomDe(f);
+  ficha(sel);if(sel){const fi=$('#ficha');fi.scrollTop=0}
+  opciones=[];pintarSug();dibujar();
+}
+$('#idioma').innerHTML=Object.entries(IDIOMAS).map(([k,v])=>`<option value="${k}" lang="${k}">${v}</option>`).join('');
+$('#idioma').addEventListener('change',e=>{const y=scrollY;ponerIdioma(e.target.value,true).then(()=>scrollTo(0,y))});
+$('#ficha').addEventListener('change',e=>{if(e.target.id!=='refsel')return;REF=e.target.value;try{localStorage.setItem('globo-comparar',REF)}catch(x){}
+  if(sel){const y=scrollY,tp=$('#ficha').scrollTop;ficha(sel);scrollTo(0,y);$('#ficha').scrollTop=tp;$('#refsel')?.focus()}});
+function volverAlGlobo(){
+  sel=null;ficha(null);
+  if(anim)anim.stop();const k0=zoomK,t0=performance.now();
+  anim=d3.timer(()=>{const tt=Math.min(1,(performance.now()-t0)/700);zoomK=k0+(1-k0)*d3.easeCubicInOut(tt);proj.scale(base*zoomK);dibujar();if(tt>=1){anim.stop();anim=null}});
+  if(innerWidth<=900)escena.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#ficha').addEventListener('click',e=>{
+  if(e.target.closest('#volver')){volverAlGlobo();return}
+  const rc=e.target.closest('[data-receta]');if(rc&&!e.target.closest('a')){abrirReceta(rc.dataset.receta);return}
+  const a=e.target.closest('[data-abre]');if(a){$('#'+a.dataset.abre).hidden=false;a.remove();return}
+  const b=e.target.closest('[data-iso]');if(b&&porIso[b.dataset.iso]){elegir(porIso[b.dataset.iso]);if(innerWidth<=900)escena.scrollIntoView({behavior:'smooth'})}});
+
+/* recetas: un archivo por idioma, se baja al abrir la primera */
+const REC={};
+async function abrirReceta(k){
+  const dl=$('#receta'),c=dl.querySelector('.rc');
+  if(!dl.open){c.innerHTML=`<p>${esc(t('cargandoRec'))}</p>`;dl.showModal()}
+  try{if(!REC[L])REC[L]=await bajar('recetas_'+L+'.json','recetas')}catch(x){REC[L]=null}
+  let r=REC[L]&&REC[L][k],otra=false;
+  if(!r){try{if(!REC.es)REC.es=await bajar('recetas_es.json','recetas')}catch(x){}r=REC.es&&REC.es[k];otra=!!r&&L!=='es'}
+  if(!r){c.innerHTML=`<p>${esc(t('sinRecetaTxt'))}</p>`;return}
+  c.innerHTML=`<h2>${esc(r.nombre)}</h2>
+  <p class="meta">${r.porciones?esc(t('porciones',{n:r.porciones})):''}${r.porciones&&r.tiempo?' · ':''}${r.tiempo?esc(t('tiempoRec',{x:r.tiempo})):''}${otra?' · '+esc(t('enEspanol')):''}</p>
+  <h3>${esc(t('ingredientes'))}</h3><ul>${(r.ingredientes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3>${esc(t('preparacion'))}</h3><ol>${(r.pasos||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${r.nota?`<p class="nota">${esc(r.nota)}</p>`:''}
+  <p class="orient">${esc(t('recetaOrient'))}${r.fuente?' '+enl(r.fuente,'Wikipedia'):''}</p>`;
+  c.scrollTop=0;
+}
+$('#receta').addEventListener('click',e=>{if(e.target.id==='receta'||e.target.closest('.x'))$('#receta').close()});
+
+/* buscador: busca en el idioma activo y también en español */
+const q=$('#q'),sug=$('#sug');let opciones=[],act=-1;
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function pintarSug(){sug.innerHTML=opciones.map((p,i)=>`<li role="option" id="op${i}" aria-selected="${i===act}" data-iso="${p.iso}">${FL[p.iso]?`<img src="${bandera(p.iso)}" alt="">`:''}${esc(D(p.iso).nombre)}</li>`).join('');q.setAttribute('aria-activedescendant',act>=0?'op'+act:'')}
+q.addEventListener('input',()=>{const tx=norm(q.value.trim());act=-1;
+  const pos=p=>{const a=norm(D(p.iso).nombre).indexOf(tx),b=norm(p.nombre).indexOf(tx);return a<0?(b<0?-1:b+50):a};
+  opciones=tx?Object.values(P).filter(p=>porIso[p.iso]&&pos(p)>=0).sort((a,b)=>pos(a)-pos(b)||D(a.iso).nombre.localeCompare(D(b.iso).nombre,LOC[L])).slice(0,8):[];pintarSug()});
+q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){act=Math.min(opciones.length-1,act+1);pintarSug();e.preventDefault()}
+  else if(e.key==='ArrowUp'){act=Math.max(0,act-1);pintarSug();e.preventDefault()}
+  else if(e.key==='Enter'){const p=opciones[act<0?0:act];if(p){ir(p.iso)}}else if(e.key==='Escape'){opciones=[];pintarSug()}});
+sug.addEventListener('click',e=>{const li=e.target.closest('li');if(li)ir(li.dataset.iso)});
+function ir(iso){q.value='';opciones=[];pintarSug();elegir(porIso[iso])}
+
+(async()=>{
+  try{
+    $('#carga').textContent=I18N.es.cargando;
+    const mundo=await bajar('mundo.json','xMapa');
+    P=await bajar('paises.json','xPaises');
+    try{ZONAS=await (await fetch('zonas.json')).json()}catch(e){ZONAS={}}
+    REF=paisPropio();
+    const l0=idiomaInicial();
+    await ponerIdioma(l0,false);
+    FL=await bajar('banderas.json','xBanderas');
+    const n3={};for(const p of Object.values(P))if(p.n3)n3[p.n3]=p;
+    feats=topojson.feature(mundo,mundo.objects.countries).features;
+    tierra=topojson.mesh(mundo,mundo.objects.countries);
+    for(const f of feats){const iso=f.properties.name in SIN_ISO?SIN_ISO[f.properties.name]:null;f.p=iso?P[iso]:n3[f.id]||null;if(f.p)porIso[f.p.iso]=f}
+    prepararBanderas();$('#carga').remove();new ResizeObserver(medir).observe(escena);medir();
+  }catch(e){console.error(e);const c=$('#carga');if(c)c.textContent=t('error')}
+})();
+}
+</script>
+<script src="instalar.js"></script>
+</body>
+</html>
